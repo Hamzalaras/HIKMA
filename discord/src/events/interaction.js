@@ -1,6 +1,5 @@
 import { Events } from 'discord.js';
 import { handleInteractionError } from '../utils/errors/errorHandler.js';
-import { CoolDownManager } from '../utils/cache/coolDown.js';
 
 export default {
     name: Events.InteractionCreate,
@@ -21,30 +20,11 @@ export default {
         }
 
         if (interaction.isChatInputCommand()) {
-            // const coolDownAmount = command.coolDown || 3;
-            
-            // try {
-            //     const { isLimited, timeLeft } = await CoolDownManager.check({
-            //             userId: interaction.user.id,
-            //             commandName: command.data.name,
-            //             coolDownSeconds: coolDownAmount,
-            //         });
-
-            //     if (isLimited && timeLeft > 0) {
-            //         return await interaction.reply({
-            //             content: `⚠️ يرجى الانتظار **${timeLeft}** ثانية قبل استخدام أمر \`/${command.data.name}\` مجدداً.`,
-            //             ephemeral: true
-            //         });
-            //     }
-            // } catch (redisError) {
-            //     // console.error('[Redis Cooldown Error]:', redisError);
-            // }
-
             try {
                 await command.execute(interaction);
             } catch (error) {
                 console.error('[Command Execution Error]:', error);
-                await handleInteractionError({ interaction, error });
+                await handleInteractionError(interaction, error);
             }
         }
     }

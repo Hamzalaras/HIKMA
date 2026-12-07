@@ -1,79 +1,99 @@
-import { SlashCommandBuilder } from 'discord.js';
-import { KATHER_ENDPOINTS, KATHER_ROUTES } from '../../constants/https.js';
-import { getPoet, getPoetAutocomplete } from '../../services/poet.service.js';
-import { buildPoetEmbed } from '../../utils/builders/embed.builders.js';
-import { CHOICES, COMMAND_OPTIONS } from '../../constants/options.js';
+import { ComponentType } from 'discord.js';
+import { getPoet } from '../../services/poet.service.js';
+import { getAutocomplete } from '../../utils/service.helpers.js';
+import { buildPoetEmbed } from '../../utils/embeds/poet.embed.js';
 import { withTimeout } from '../../utils/withTimeout.js';
+import { buildPoetComponents } from '../../utils/components/poet.components.js';
+import { checkUser } from '../../utils/checkUser.js';
+import { POET_COMPONENTS_IDS } from '../../constants/components.js';
+import { LINES_COMMAND, POEMS_COMMAND, POET_COMMAND } from '../../constants/commands/poetry.commands.js';
+import { buildSlashCommand } from '../../utils/builders/slashCommands.builder.js';
+import { killButtons } from '../../utils/killButtons.js';
 
-const data = new SlashCommandBuilder()
-                    .setName('شاعر')
-                    .setDescription('الحصول على شاعر')
-                    .addStringOption(opt => opt.setName(COMMAND_OPTIONS.POET.POET_ID)
-                                               .setDescription('إسم أو معرف الشاعر')
-                                               .setAutocomplete(true)
-                                            )
-                    .addStringOption(opt => opt.setName(COMMAND_OPTIONS.POET.GENDER)
-                                               .setDescription('جنس الشاعر؛ ذكر أو أنثى')
-                                               .addChoices(
-                                                   { name: CHOICES.GENDER.NAMES.MALE, value: CHOICES.GENDER.VALUES.MALE },
-                                                   { name: CHOICES.GENDER.NAMES.FEMALE, value: CHOICES.GENDER.VALUES.FEMALE },
-                                               )
-                                            )
-                    .addStringOption(opt => opt.setName(COMMAND_OPTIONS.POET.ERA)
-                                               .setDescription('إسم أو معرف العصر الذي عاش فيه الشاعر')
-                                               .setAutocomplete(true)
-                                            )
-                    .addStringOption(opt => opt.setName(COMMAND_OPTIONS.POET.COUNTRY)
-                                               .setDescription('إسم أو معرف البلد الذي ولد فيه الشاعر')
-                                               .setAutocomplete(true)
-                                            );
+const data = buildSlashCommand(POET_COMMAND);
 
-const execute = async (interaction) => {
+const poetCommand = async (interaction, isOriginal, poetId, gender, era, country) => {
+    let poet;
+    if (isOriginal) {
+        const poetId = interaction.options.getString(POET_COMMAND.OPTIONS.POET_ID.NAME);
+        const gender = interaction.options.getString(POET_COMMAND.OPTIONS.GENDER.NAME);
+        const era = interaction.options.getString(POET_COMMAND.OPTIONS.ERA.NAME);
+        const country = interaction.options.getString(POET_COMMAND.OPTIONS.COUNTRY.NAME);
+
+        poet = await getPoet(poetId, gender, era, country);
+    } else {
+        poet = await getPoet(poetId, gender, era, country);
+    }
+    return poet;
+};
+
+const execute = async (interaction, isOriginal = true, poetId, gender, era, country) => {
     await interaction.deferReply();
-    const userTag = `<@${interaction.user.id}>`;
-    const [poetId, gender, era, country] = 
-        [
-            interaction.options.getString(COMMAND_OPTIONS.POET.POET_ID),
-            interaction.options.getString(COMMAND_OPTIONS.POET.GENDER),
-            interaction.options.getString(COMMAND_OPTIONS.POET.ERA),
-            interaction.options.getString(COMMAND_OPTIONS.POET.COUNTRY),
-        ];
-    const poet = await getPoet({ poetId, gender, era, country });
-    
-    const embed = buildPoetEmbed({ poet });
 
-    await interaction.editReply({
-        content: userTag,
-        embeds: [embed]
+    const poet = await poetCommand(interaction, isOriginal, poetId, gender, era, country);
+
+    const poetEmbed = buildPoetEmbed(poet);
+    const components = buildPoetComponents(poet);
+
+    const message = await interaction.editReply({
+        content: `<@${interaction.user.id}>`,
+        embeds: [poetEmbed],
+        components,
     });
-    return;
+
+    if (components.length === 0) {
+        return;
+    }
+
+    const collector = message.createMessageComponentCollector({
+        componentType: ComponentType.Button,
+        time: 60_000, 
+        filter: async collectorInteraction => await checkUser(interaction, collectorInteraction).catch(error => false),
+    });
+
+    collector.on('collect', async collectorInteraction => {
+        switch (collectorInteraction.customId) {
+            case POET_COMPONENTS_IDS.POET_POEMS.ID:
+                await collectorInteraction.client.commands.get(POEMS_COMMAND.NAME)
+                        .execute(collectorInteraction, false, poet.id);
+                break;
+            case POET_COMPONENTS_IDS.POET_LINES.ID:
+                await collectorInteraction.client.commands.get(LINES_COMMAND.NAME)
+                        .execute(collectorInteraction, false, poet.id);
+                break;
+            case POET_COMPONENTS_IDS.POET_RANDOM.ID:
+                await execute(collectorInteraction, false)
+                break;
+            }
+        await killButtons(interaction);
+        collector.stop();
+    });
+
+    collector.on('end', async () => {
+        await killButtons(interaction);
+    });
+
 };
 
 const autocompleteHandler = async (interaction) => {
     const focusedOption = interaction.options.getFocused(true);
-    const [optionName, optionValue] = 
-        [
-            focusedOption.name,
-            focusedOption.value.trim().toLowerCase()
-        ];
+    const optionName = focusedOption.name;
+    const optionValue = focusedOption.value.trim().toLowerCase();
 
-    const poetId = interaction.options.getString(COMMAND_OPTIONS.POET.POET_ID);
-    const options = {
-            gender: interaction.options.getString(COMMAND_OPTIONS.POET.GENDER),
-            era: interaction.options.getString(COMMAND_OPTIONS.POET.ERA),
-            country: interaction.options.getString(COMMAND_OPTIONS.POET.COUNTRY),
-        }
-    const choices = (optionName === COMMAND_OPTIONS.POET.POET_ID && 
-                    Object.values(options).every(value => value == null)) 
-                    || poetId == null ?
-                        await withTimeout({
-                            fn: ({ signal }) => getPoetAutocomplete({ optionName, optionValue, signal }),
-                            timeout: 2_700,
-                        }) :
-                        [];
+    const poetId = interaction.options.getString(POET_COMMAND.OPTIONS.POET_ID.NAME);
+
+    if (optionName !== POET_COMMAND.OPTIONS.POET_ID.NAME && Boolean(poetId)) {
+        await interaction.respond([]);
+        return;
+    }
+
+    const choices = await withTimeout(
+                        signal => getAutocomplete(optionName, optionValue, signal),
+                        2_300,
+                        null,
+                    );
 
     await interaction.respond(choices.slice(0, 25));
-    return;
 };
 
-export default { data, execute, autocompleteHandler };
+export default { data, execute, autocompleteHandler, poetCommand };

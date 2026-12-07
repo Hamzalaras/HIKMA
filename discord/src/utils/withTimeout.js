@@ -1,18 +1,15 @@
 
 
-export const withTimeout = async ({ fn, passedSignals = [], timeout = 5_000 }) => {
+export const withTimeout = async (fn, timeout, passedSignals) => {
     const controller = new AbortController ();
-    const signal = controller.signal;
-    const timeoutId = setTimeout(() => controller.abort(), timeout);
 
-    const resolvedSignal = passedSignals.length > 0 ? 
-                                AbortSignal.any([ signal, ...passedSignals ]) :
-                                signal;
+    const resolvedSignal = passedSignals ? 
+                                AbortSignal.any([ controller.signal, ...passedSignals ]) :
+                                controller.signal;
+
+    const timeoutId = setTimeout(() => controller.abort(), timeout);
     try {
-        const response = await fn({ signal: resolvedSignal });
-        return response;
-    } catch (error) {
-        throw error;
+        return await fn(resolvedSignal);
     } finally {
         clearTimeout(timeoutId);
     }

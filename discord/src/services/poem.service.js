@@ -1,39 +1,28 @@
-import { KATHER_ROUTES, KATHER_ENDPOINTS } from '../constants/https.js';
-import { COMMAND_OPTIONS } from '../constants/options.js';
+import { ERROR_MESSAGES } from '../constants/errors.js';
+import { KATHER_ENDPOINTS } from '../constants/https.js';
 import { buildQuery } from '../utils/builders/meta.builders.js';
-import { fetchAndValidate, formatAutocompleteData, resolveId } from '../utils/service.helpers.js';
+import { fetchAndValidate, resolveId } from '../utils/service.helpers.js';
 
-const POEM_AUTOCOMPLETE_URLS = {
-    [COMMAND_OPTIONS.POEM.ERA]: () => `${KATHER_ROUTES.CATALOG}${KATHER_ENDPOINTS.CATALOG.ERA}`,
-    [COMMAND_OPTIONS.POEM.COUNTRY]: () => `${KATHER_ROUTES.CATALOG}${KATHER_ENDPOINTS.CATALOG.COUNTRY}`,
-    [COMMAND_OPTIONS.POEM.TOPIC]: () => `${KATHER_ROUTES.CATALOG}${KATHER_ENDPOINTS.CATALOG.TOPIC}`,
-    [COMMAND_OPTIONS.POEM.QUAFIA]: () => `${KATHER_ROUTES.CATALOG}${KATHER_ENDPOINTS.CATALOG.QUAFIA}`,
-    [COMMAND_OPTIONS.POEM.SEA]: () => `${KATHER_ROUTES.CATALOG}${KATHER_ENDPOINTS.CATALOG.SEA}`,
-};
+export const getPoem = async (poetId, gender, era, country, poemId, topic, poemType, sea, quafia, hasAudio, hasExplanation) => {
 
-export const getPoem = async ({ poemId, gender, era, country, poemType, topic, quafia, sea }) => {
-
-    let url = `${KATHER_ROUTES.POEMS}`;
-
+    let url;
     if (poemId) {
-        const resolvedPoemId = await resolveId(poemId, KATHER_ROUTES.POEMS);
-        url += `/${resolvedPoemId}`;
+        const resolvedPoemId = await resolveId(
+            poemId,
+            KATHER_ENDPOINTS.POEMS.BASE,
+            `${ERROR_MESSAGES.NOT_FOUND.USER}: ${poemId}`,
+        );
+        url = KATHER_ENDPOINTS.POEMS.BY_ID(resolvedPoemId);
     } else {
-        url += `/random${buildQuery({ gender, era, country, poemType, topic, quafia, sea })}`;
+        if (poetId) {
+            poetId = await resolveId(
+                poetId,
+                KATHER_ENDPOINTS.POETS.BASE,
+            ).catch(error => null);
+        }
+        url = `${KATHER_ENDPOINTS.POEMS.RANDOM}${buildQuery({ poetId, gender, era, country, topic, poemType, sea, quafia, hasAudio, hasExplanation })}`;
     }
 
-    const res = await fetchAndValidate({ url, errorMessage: 'Error fetching poem data' });
+    const res = await fetchAndValidate(url);
     return res.data;
-};
-
-export const getPoemAutocomplete = async ({ optionName, optionValue, signal }) => {
-    const getUrl = POEM_AUTOCOMPLETE_URLS[optionName] 
-        || ((val) => `${KATHER_ROUTES.POEMS}?q=${encodeURIComponent(val)}`);
-
-    try {
-        const res = await fetchAndValidate({ url: getUrl(optionValue), signal, errorMessage: 'Poem autocomplete failed' });
-        return formatAutocompleteData(res.data, optionValue);
-    } catch {
-        return [];
-    }
 };

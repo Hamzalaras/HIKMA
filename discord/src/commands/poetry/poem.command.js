@@ -1,119 +1,110 @@
-import { SlashCommandBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle } from 'discord.js';
-import { KATHER_ENDPOINTS, KATHER_ROUTES } from '../../constants/https.js';
-import { getPoem, getPoemAutocomplete } from '../../services/poem.service.js';
-import { buildPoemEmbed } from '../../utils/builders/embed.builders.js';
-import { COMMAND_OPTIONS, CHOICES } from '../../constants/options.js';
+import { getPoem } from '../../services/poem.service.js';
+import { getAutocomplete } from '../../utils/service.helpers.js';
+import { buildPoemEmbed } from '../../utils/embeds/poem.embed.js';
 import { withTimeout } from '../../utils/withTimeout.js';
+import { buildSlashCommand } from '../../utils/builders/slashCommands.builder.js';
+import { LINES_COMMAND, POEM_AUDIO_COMMAND, POEM_COMMAND, POET_COMMAND, POEM_EXPLANATION_COMMAND } from '../../constants/commands/poetry.commands.js';
+import { buildPoemComponents } from '../../utils/components/poem.components.js';
+import { ComponentType } from 'discord.js';
+import { checkUser } from '../../utils/checkUser.js';
+import { killButtons } from '../../utils/killButtons.js';
+import { POEM_COMPONENTS_IDS } from '../../constants/components.js';
 
+const data = buildSlashCommand(POEM_COMMAND);
 
-const buildComponent = ({ line_count }) => [new ActionRowBuilder().addComponents(
-                                new ButtonBuilder()
-                                    .setCustomId('poem_more_hint')
-                                    .setLabel(`💡 لقراءة باقي القصيدة ${line_count} إستخدم أمر /lines للأبيات الشعرية`)
-                                    .setStyle(ButtonStyle.Secondary)
-                                    .setDisabled(true)
-                            )];
+const poemCommand = async (interaction, isOriginal, poetId, gender, era, country, poemId, topic, poemType, sea, quafia, hasAudio, hasExplanation) => {
+    let poemData;
+    if (isOriginal) {
+        const poetId = interaction.options.getString(POEM_COMMAND.OPTIONS.POET_ID.NAME);
+        const gender = interaction.options.getString(POEM_COMMAND.OPTIONS.GENDER.NAME);
+        const era = interaction.options.getString(POEM_COMMAND.OPTIONS.ERA.NAME);
+        const country = interaction.options.getString(POEM_COMMAND.OPTIONS.COUNTRY.NAME);
+        const poemId = interaction.options.getString(POEM_COMMAND.OPTIONS.POEM_ID.NAME);
+        const topic = interaction.options.getString(POEM_COMMAND.OPTIONS.TOPIC.NAME);
+        const poemType = interaction.options.getString(POEM_COMMAND.OPTIONS.POEM_TYPE.NAME);
+        const sea = interaction.options.getString(POEM_COMMAND.OPTIONS.SEA.NAME);
+        const quafia = interaction.options.getString(POEM_COMMAND.OPTIONS.QUAFIA.NAME);
+        const hasAudio = interaction.options.getString(POEM_COMMAND.OPTIONS.AUDIO.NAME);
+        const hasExplanation = interaction.options.getString(POEM_COMMAND.OPTIONS.EXPLANATION.NAME);
 
-const data = new SlashCommandBuilder()
-                .setName('قصيدة')
-                .setDescription('الحصول على قصيدة')
-                .addStringOption(opt => opt.setName(COMMAND_OPTIONS.POEM.POEM_ID)
-                    .setDescription('إسم أو معرف القصيدة')
-                    .setAutocomplete(true)
-                )
-                .addStringOption(opt => opt.setName(COMMAND_OPTIONS.POEM.GENDER)
-                    .setDescription('جنس الشاعر؛ ذكر أو أنثى')
-                    .addChoices(
-                        { name: CHOICES.GENDER.NAMES.MALE, value: CHOICES.GENDER.VALUES.MALE },
-                        { name: CHOICES.GENDER.NAMES.FEMALE, value: CHOICES.GENDER.VALUES.FEMALE },
-                    )
-                )
-                .addStringOption(opt => opt.setName(COMMAND_OPTIONS.POEM.ERA)
-                    .setDescription('إسم أو معرف العصر الذي عاش فيه الشاعر')
-                    .setAutocomplete(true)
-                )
-                .addStringOption(opt => opt.setName(COMMAND_OPTIONS.POEM.COUNTRY)
-                    .setDescription('إسم أو معرف البلد الذي ولد فيه الشاعر')
-                    .setAutocomplete(true)
-                )
-                .addStringOption(opt => opt.setName(COMMAND_OPTIONS.POEM.POEM_TYPE)
-                    .setDescription('نوع القصيدة')
-                    .addChoices(
-                        { name: CHOICES.POEM_TYPES.NAMES.AMUDI, value: CHOICES.POEM_TYPES.VALUES.AMUDI },
-                        { name: CHOICES.POEM_TYPES.NAMES.PROSE, value: CHOICES.POEM_TYPES.VALUES.PROSE },
-                        { name: CHOICES.POEM_TYPES.NAMES.TAFILA, value: CHOICES.POEM_TYPES.VALUES.TAFILA },
-                        { name: CHOICES.POEM_TYPES.NAMES.FOREIGN, value: CHOICES.POEM_TYPES.VALUES.FOREIGN },
-                    )
-                )
-                .addStringOption(opt => opt.setName(COMMAND_OPTIONS.POEM.TOPIC)
-                    .setDescription('موضوع القصيدة')
-                    .setAutocomplete(true)
-                )
-                .addStringOption(opt => opt.setName(COMMAND_OPTIONS.POEM.QUAFIA)
-                    .setDescription('قافية القصيدة')
-                    .setAutocomplete(true)
-                )
-                .addStringOption(opt => opt.setName(COMMAND_OPTIONS.POEM.SEA)
-                    .setDescription('بحر القصيدة')
-                    .setAutocomplete(true)
-                );
+        poemData =  await getPoem(poetId, gender, era, country, poemId, topic, poemType, sea, quafia, hasAudio, hasExplanation);
+    } else {
+        poemData = await getPoem(poetId, gender, era, country, poemId, topic, poemType, sea, quafia, hasAudio, hasExplanation);
+    }
+    return poemData;
+};
 
-const execute = async (interaction) => {
+const execute = async (interaction, isOriginal = true, poetId, gender, era, country, poemId, topic, poemType, sea, quafia, hasAudio, hasExplanation) => {
     await interaction.deferReply();
-    const userTag = `<@${interaction.user.id}>`;
 
-    const [poemId, gender, era, country, poemType, topic, quafia, sea] = [
-        interaction.options.getString(COMMAND_OPTIONS.POEM.POEM_ID),
-        interaction.options.getString(COMMAND_OPTIONS.POEM.GENDER),
-        interaction.options.getString(COMMAND_OPTIONS.POEM.ERA),
-        interaction.options.getString(COMMAND_OPTIONS.POEM.COUNTRY),
-        interaction.options.getString(COMMAND_OPTIONS.POEM.POEM_TYPE),
-        interaction.options.getString(COMMAND_OPTIONS.POEM.TOPIC),
-        interaction.options.getString(COMMAND_OPTIONS.POEM.QUAFIA),
-        interaction.options.getString(COMMAND_OPTIONS.POEM.SEA),
-    ];
+    const { poem, lines } = await poemCommand(interaction, isOriginal, poetId, gender, era, country, poemId, topic, poemType, sea, quafia, hasAudio, hasExplanation);
 
-    const { poem, lines = [] } = await getPoem({ poemId, gender, era, country, poemType, topic, quafia, sea });
+    const embed = buildPoemEmbed(poem, lines);
+    const components = buildPoemComponents(poem, lines.length);
 
-    const embed = buildPoemEmbed({ poem, lines });
-
-    const components = poem.line_count > lines.length ?
-                        buildComponent({ line_count: poem.line_count }) : [];
-
-    await interaction.editReply({
-        content: userTag,
+    const message = await interaction.editReply({
+        content: `<@${interaction.user.id}>`,
         embeds: [embed],
         components,
     });
-    return;
+
+    if (components.length === 0) {
+        return;
+    }
+
+    const collector = message.createMessageComponentCollector({
+        componentType: ComponentType.Button,
+        time: 60_000, 
+        filter: async collectorInteraction => await checkUser(interaction, collectorInteraction).catch(error => false),
+    });
+
+    collector.on('collect', async collectorInteraction => {
+        switch (collectorInteraction.customId) {
+            case POEM_COMPONENTS_IDS.POEM_POET.ID:
+                await collectorInteraction.client.commands.get(POET_COMMAND.NAME)
+                        .execute(collectorInteraction, false, poem.poet?.id);
+                break;
+            case POEM_COMPONENTS_IDS.POEM_LINES.ID:
+                await collectorInteraction.client.commands.get(LINES_COMMAND.NAME)
+                        .execute(collectorInteraction, false, null, null, null, null, poem.id);
+                break;
+            case POEM_COMPONENTS_IDS.POEM_AUDIO.ID:
+                await collectorInteraction.client.commands.get(POEM_AUDIO_COMMAND.NAME)
+                        .execute(collectorInteraction, false, null, null, null, null, poem.id);
+                break;
+            case POEM_COMPONENTS_IDS.POEM_EXPLANATION.ID:
+                await collectorInteraction.client.commands.get(POEM_EXPLANATION_COMMAND.NAME)
+                        .execute(collectorInteraction, false, null, null, null, null, poem.id);
+                break;
+            case POEM_COMPONENTS_IDS.POEM_RANDOM.ID:
+                await execute(collectorInteraction, false);
+                break;
+        }
+        await killButtons(interaction);
+        collector.stop();
+    });
+
+    collector.on('end', async () => {
+        await killButtons(interaction);
+    });
 };
 
 const autocompleteHandler = async (interaction) => {
     const focusedOption = interaction.options.getFocused(true);
-    const [optionName, optionValue] = [
-        focusedOption.name,
-        focusedOption.value.trim().toLowerCase(),
-    ];
+    const optionName = focusedOption.name;
+    const optionValue = focusedOption.value.trim().toLowerCase();
 
-    const poemId = interaction.options.getString(COMMAND_OPTIONS.POEM.POEM_ID);
-    const options = {
-        gender: interaction.options.getString(COMMAND_OPTIONS.POEM.GENDER),
-        era: interaction.options.getString(COMMAND_OPTIONS.POEM.ERA),
-        country: interaction.options.getString(COMMAND_OPTIONS.POEM.COUNTRY),
-        poemType: interaction.options.getString(COMMAND_OPTIONS.POEM.POEM_TYPE),
-        topic: interaction.options.getString(COMMAND_OPTIONS.POEM.TOPIC),
-        quafia: interaction.options.getString(COMMAND_OPTIONS.POEM.QUAFIA),
-        sea: interaction.options.getString(COMMAND_OPTIONS.POEM.SEA),
-    };
+    const poemId = interaction.options.getString(POEM_COMMAND.OPTIONS.POEM_ID.NAME);
+    if (optionName !== POEM_COMMAND.OPTIONS.POEM_ID.NAME && Boolean(poemId)) {
+        await interaction.respond([]);
+        return;
+    }
 
-    const choices = (optionName === COMMAND_OPTIONS.POEM.POEM_ID && 
-                    Object.values(options).every(value => value == null))
-                    || poemId == null ?
-                        await withTimeout({
-                            fn: ({ signal }) => getPoemAutocomplete({ optionName, optionValue, signal }),
-                            timeout: 2_700,
-                        }) : 
-                        [];
+    const choices = await withTimeout(
+                        signal => getAutocomplete(optionName, optionValue, signal),
+                        2_300,
+                        null,
+                    );
 
     await interaction.respond(choices.slice(0, 25));
     return;
