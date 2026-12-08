@@ -1,0 +1,185 @@
+export const BASIC_OPTIONS = {
+    GENDER: {
+        NAME: 'الجنس',
+        DESCRIPTION: 'جنس الشاعر؛ ذكر أو أنثى ♂️♀️',
+        CHOICES: [
+            {
+                name: 'ذكر ♂️',
+                value: 'male',
+            },
+            {
+                name: 'أنثى ♀️',
+                value: 'female',
+            },
+        ],
+    },
+    ERA: {
+        NAME: 'عصر',
+        DESCRIPTION: 'اسم أو معرف العصر الذي عاش فيه الشاعر ⏳',
+        AUTOCOMPLETE: true,
+    },
+    COUNTRY: {
+        NAME: 'بلد',
+        DESCRIPTION: 'اسم أو معرف البلد الذي ولد فيه الشاعر 🌍',
+        AUTOCOMPLETE: true,
+    },
+};
+
+export const POET_OPTIONS = {
+    POET_ID: {
+        NAME: 'معرف-الشاعر',
+        DESCRIPTION: 'اسم أو معرف الشاعر 🪪',
+        AUTOCOMPLETE: true,
+    },
+};
+
+export const POET_COMMAND = {
+    NAME: 'شاعر',
+    DESCRIPTION: 'الحصول على معلومات شاعر 🪶',
+    OPTIONS: {
+        ...POET_OPTIONS,
+        ...BASIC_OPTIONS,
+    },
+};
+
+export const POEM_OPTIONS = {
+    POEM_ID: {
+        NAME: 'معرف-القصيدة',
+        DESCRIPTION: 'اسم أو معرف القصيدة 🔖',
+        AUTOCOMPLETE:  true,
+    },
+    TOPIC: {
+        NAME: 'الموضوع',
+        DESCRIPTION: 'الموضوع أو الغرض الذي تتناوله القصيدة 🎭',
+        AUTOCOMPLETE: true,
+    },
+    POEM_TYPE: {
+        NAME: 'نوع-القصيدة',
+        DESCRIPTION: 'النوع الشعري الذي تنتمي إليه القصيدة 📝',
+        CHOICES: [
+            {
+                name: 'عمودية 🏛️',
+                value: '1',
+            },
+            {
+                name: 'نثرية 🍃',
+                value: '2',
+            },
+            {
+                name: 'تفعيلة 🎵',
+                value: '3',
+            },
+            {
+                name: 'مترجمة 🌐',
+                value: '4',
+            },
+        ],
+    },
+    SEA: {
+        NAME: 'البحر',
+        DESCRIPTION: 'البحر العروضي الذي نظمت عليه القصيدة 🌊',
+        AUTOCOMPLETE: true,
+    },
+    QUAFIA: {
+        NAME: 'القافية',
+        DESCRIPTION: 'القافية أو الروي الذي تنتهي به القصيدة 🎶',
+        AUTOCOMPLETE: true,
+    },
+    EXPLANATION: {
+        NAME: 'الشرح',
+        DESCRIPTION: 'تصفية القصائد بناءً على توفر الشرح 📖',
+        CHOICES: [
+            {
+                name: 'لديها شرح ✅',
+                value: 'true',
+            },
+            {
+                name: 'ليس لديها شرح ❌',
+                value: 'false',
+            },
+        ],
+    },
+    AUDIO: {
+        NAME: 'الإلقاء-الصوتي',
+        DESCRIPTION: 'تصفية القصائد بناءً على توفر الإلقاء الصوتي 🎧',
+        CHOICES: [
+            {
+                name: 'لديها إلقاء صوتي 🔊',
+                value: 'true',
+            },
+            {
+                name: 'ليس لديها صوتي 🔇',
+                value: 'false',
+            },
+        ],
+    },
+};
+
+export const POEM_COMMAND = {
+    NAME: 'قصيدة',
+    DESCRIPTION: 'الحصول على قصيدة شعرية 📜',
+    OPTIONS: {
+        ...POET_OPTIONS,
+        ...BASIC_OPTIONS,
+        ...POEM_OPTIONS,
+    },
+};
+
+export const POEMS_COMMAND = {
+    NAME: 'قصائد',
+    DESCRIPTION: 'الحصول على مجموعة قصائد 📚',
+    OPTIONS: {
+        ...POET_OPTIONS,
+        ...BASIC_OPTIONS,
+        ...(({ POEM_ID, ...rest }) => rest)(POEM_OPTIONS),
+    },
+};
+
+export const LINE_OPTIONS = {
+    LINE_ID: {
+        NAME: 'معرف-البيت',
+        DESCRIPTION: 'اسم أو معرف البيت الشعري 🏷️',
+        AUTOCOMPLETE: true,
+    },
+};
+
+export const LINE_COMMAND = {
+    NAME: 'بيت',
+    DESCRIPTION: 'الحصول على بيت شعري ✒️',
+    OPTIONS: {
+        ...POET_OPTIONS,
+        ...BASIC_OPTIONS,
+        ...POEM_OPTIONS,
+        ...LINE_OPTIONS,
+    },
+};
+
+export const LINES_COMMAND = {
+    NAME: 'أبيات',
+    DESCRIPTION: 'الحصول على مجموعة أبيات شعرية 📑',
+    OPTIONS: {
+        ...POET_OPTIONS,
+        ...BASIC_OPTIONS,
+        ...POEM_OPTIONS,
+    },
+};
+
+export const POEM_AUDIO_COMMAND = {
+    NAME: 'قصيدة-صوتية',
+    DESCRIPTION: 'الحصول على قصيدة مصحوبة بملف صوتي 🎧',
+    OPTIONS: {
+        ...POET_OPTIONS,
+        ...BASIC_OPTIONS,
+        ...(({ AUDIO, ...rest }) => rest)(POEM_OPTIONS),
+    },
+};
+
+export const POEM_EXPLANATION_COMMAND = {
+    NAME: 'شرح-قصيدة',
+    DESCRIPTION: 'الحصول على شرح لقصيدة شعرية 📖',
+    OPTIONS: {
+        ...POET_OPTIONS,
+        ...BASIC_OPTIONS,
+        ...(({ EXPLANATION, ...rest }) => rest)(POEM_OPTIONS),
+    },
+};

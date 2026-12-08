@@ -1,5 +1,5 @@
 
-export const buildQuery = (query = {}) => {
+export const buildQuery = (query) => {
     const params = new URLSearchParams();
 
     for (const [key, value] of Object.entries(query)) {

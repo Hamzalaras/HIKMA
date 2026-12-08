@@ -1,11 +1,10 @@
-import { KatherBotError } from './Errors.js';
-import { buildErrorEmbed } from '../builders/embed.builders.js';
+import { MessageFlags } from 'discord.js';
+import { buildErrorEmbed } from '../embeds/error.embed.js';
 
-
-export const handleInteractionError = async ({ interaction, error }) => {
+export const handleInteractionError = async (interaction, error) => {
     console.error(`[${error.name || 'Error'}]:`, error.message);
     
-    const errorEmbed = buildErrorEmbed({ error });
+    const errorEmbed = buildErrorEmbed(error);
 
     if (process.env.OWNER_ID && process.env.MODE !== 'DEV') {
         try {
@@ -28,7 +27,7 @@ export const handleInteractionError = async ({ interaction, error }) => {
         if (interaction.deferred || interaction.replied) {
             await interaction.editReply({ content: `<@${interaction.user.id}>`, embeds: [errorEmbed] });
         } else {
-            await interaction.reply({ embeds: [errorEmbed], ephemeral: true });
+            await interaction.reply({ embeds: [errorEmbed], flags: MessageFlags.Ephemeral });
         }
     } catch (fallbackError) {
         console.error('Failed to send error message to Discord:', fallbackError.message);
