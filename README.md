@@ -17,8 +17,8 @@ An integrated application containing a **Discord Bot** and a **Telegram Bot** de
 
 This is a monorepo containing two main parts:
 
-- **`discord/`**: The Discord bot written in **JavaScript (Node.js)**.
-- **`telegram/`**: The Telegram bot written in **Python**.
+- **`discord/`**: The Discord bot written in **JavaScript (Node.js)** using `discord.js`.
+- **`telegram/`**: The Telegram bot written in **JavaScript (Node.js)** using `grammy`.
 
 ---
 
@@ -42,35 +42,33 @@ cd discord
 npm install
 
 # Start the bot
-npm start
+npm run dev
 ```
 
 ---
 
-### 3️⃣ Running the Telegram Bot (Python)
+### 3️⃣ Running the Telegram Bot (Node.js)
 
-The Telegram bot relies on Python 3 and uses `httpx` for fast, asynchronous API communication.
+The Telegram bot runs on Node.js and uses `grammy` for the Telegram client with native `fetch` for API communication.
 
 ```bash
 # Navigate to the telegram folder
 cd telegram
 
-# Create and activate a virtual environment
-python -m venv venv
-source venv/bin/activate  # On Linux/Mac
-# venv\Scripts\activate   # On Windows
-
 # Install dependencies
-pip install -r requirements.txt
+npm install
 
-# Run the bot
-python main.py
+# Start the bot
+npm start
+
+# Or run in development mode (auto-restart on changes)
+npm run dev
 ```
 
 ---
 
 ## 🛠️ Technologies Used
 
-- **Python 3** — Handles the Telegram bot client asynchronously using `httpx`.
-- **Node.js** — Powers the Discord bot with full API integrations.
+- **Node.js** — Powers both the Discord bot (`discord.js`) and the Telegram bot (`grammy`).
+- **ES Modules** — Both bots use modern `import`/`export` syntax (`"type": "module"`).
 - **Kather API** — The core data source for all Arabic poetry metadata.
