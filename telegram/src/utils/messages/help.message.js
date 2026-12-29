@@ -2,6 +2,7 @@ import { UTIL_STRINGS } from '../../constants/embeds.js';
 import { HELP_SELECTOR_IDS } from '../../constants/components.js';
 import { HELP_SECTIONS } from '../../constants/commands/utils.commands.js';
 import { escapeHtml } from '../html.js';
+import { BASIC_OPTIONS, SEARCH_COMMAND } from '../../constants/commands/poetry.commands.js';
 
 const mdToHtml = (text) =>
     escapeHtml(text)
@@ -20,8 +21,7 @@ export const buildHelpMessage = (section = HELP_SELECTOR_IDS.OPTIONS.OVERVIEW.VA
         '',
         '<b>💡 طريقة تمرير الفلاتر في تيليجرام:</b>',
         '• بحث سريع: <code>/شاعر المتنبي</code> أو <code>/قصيدة قفا نبك</code>',
-        '• بحث بالفلاتر: <code>/قصائد عصر:العباسي بحر:الطويل صوتي:نعم</code>',
-        '',
+        `• بحث مفلتر: <code>/${escapeHtml(SEARCH_COMMAND.NAME)} الليل النطاق:قصائد ${escapeHtml(BASIC_OPTIONS.ERA.NAME)}:العباسي</code>`,        '',
         `<i>${UTIL_STRINGS.EXTRACTED_KATHER}</i>`,
     ].join('\n');
 };

@@ -1,8 +1,9 @@
-export const KATHER_BASE_URL = 'https://kather.onrender.com';
-const POETS_BASE = `${KATHER_BASE_URL}/poets`;
-const POEMS_BASE = `${KATHER_BASE_URL}/poems`;
-const LINES_BASE = `${KATHER_BASE_URL}/verses`;
-const CATALOG_BASE = `${KATHER_BASE_URL}/catalog`;
+// export const KATHER_BASE_URL = 'https://kather.onrender.com';
+export const KATHER_BASE_URL = 'http://localhost:3001';
+export const POETS_BASE = `${KATHER_BASE_URL}/poets`;
+export const POEMS_BASE = `${KATHER_BASE_URL}/poems`;
+export const LINES_BASE = `${KATHER_BASE_URL}/verses`;
+export const CATALOG_BASE = `${KATHER_BASE_URL}/catalog`;
 
 export const KATHER_ENDPOINTS = {
     POETS: {

@@ -1,3 +1,5 @@
+import { LINES_BASE, POEMS_BASE, POETS_BASE } from '../https.js';
+
 export const BASIC_OPTIONS = {
     GENDER: {
         NAME: 'الجنس',
@@ -190,3 +192,54 @@ export const POEM_EXPLANATION_COMMAND = {
         ...(({ EXPLANATION, ...rest }) => rest)(POEM_OPTIONS),
     },
 };
+
+export const SEARCH_COMMAND = {
+    TG_NAME: 'search',
+    NAME: 'بحث',
+    DESCRIPTION: 'البحث عن شاعر أو قصائد أو أبيات شعرية 🔍',
+    OPTIONS: {
+        SEARCH_IN: {
+            NAME: 'ابحث-في',
+            DESCRIPTION: 'اختر القسم الذي تريد البحث فيه 📂',
+            REQUIRED: true,
+            CHOICES: [
+                {
+                    name: 'الشعراء 🪶',
+                    value: 'poets',
+                },
+                {
+                    name: 'القصائد 📚',
+                    value: 'poems',
+                },
+                {
+                    name: 'الأبيات 📑',
+                    value: 'lines',
+                },
+            ],
+        },
+        QUERY: {
+            NAME: 'كلمة-البحث',
+            DESCRIPTION: 'النص أو الكلمة التي تريد البحث عنها ⌨️',
+            REQUIRED: true,
+        },
+        ...BASIC_OPTIONS,
+        ...(({ POEM_ID, EXPLANATION, AUDIO,  ...rest }) => rest)(POEM_OPTIONS),
+    },
+};
+
+export const SEARCH_COMMAND_MAX_QUERY_LENGTH = {
+    [SEARCH_COMMAND.OPTIONS.SEARCH_IN.CHOICES[0].value]: 120,
+    [SEARCH_COMMAND.OPTIONS.SEARCH_IN.CHOICES[1].value]: 500,
+    [SEARCH_COMMAND.OPTIONS.SEARCH_IN.CHOICES[2].value]: 700,
+};
+
+export const SEARCH_COMMAND_URLS = {
+    [SEARCH_COMMAND.OPTIONS.SEARCH_IN.CHOICES[0].value]: POETS_BASE,
+    [SEARCH_COMMAND.OPTIONS.SEARCH_IN.CHOICES[1].value]: POEMS_BASE,
+    [SEARCH_COMMAND.OPTIONS.SEARCH_IN.CHOICES[2].value]: LINES_BASE,
+};
+ export const SEARCH_COMMAND_LIMITS = {
+    [SEARCH_COMMAND.OPTIONS.SEARCH_IN.CHOICES[0].value]: 50,
+    [SEARCH_COMMAND.OPTIONS.SEARCH_IN.CHOICES[1].value]: 20,
+    [SEARCH_COMMAND.OPTIONS.SEARCH_IN.CHOICES[2].value]: 50,
+ };

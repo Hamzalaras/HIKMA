@@ -5,6 +5,7 @@ import { executeLine } from '../commands/poetry/line.command.js';
 import { executeLines, handleLinesPageCallback } from '../commands/poetry/lines.command.js';
 import { executePoemAudio } from '../commands/poetry/poemAudio.command.js';
 import { executePoemExplanation, handleExplanationSectionCallback } from '../commands/poetry/poemExplanation.command.js';
+import { handleSearchPageCallback } from '../commands/poetry/search.command.js';
 import { handleHelpSectionCallback } from '../commands/utils/help.command.js';
 
 export function callbackHandler(bot) {
@@ -20,6 +21,9 @@ export function callbackHandler(bot) {
         }
         if (scope === 'lns' && action === 'pg') {
             return handleLinesPageCallback(ctx, arg1, Number(arg2));
+        }
+        if (scope === 'srch' && action === 'pg') {
+            return handleSearchPageCallback(ctx, arg1, Number(arg2));
         }
         if (scope === 'exp' && action === 'sec') {
             return handleExplanationSectionCallback(ctx, arg1, arg2);
@@ -40,6 +44,7 @@ export function callbackHandler(bot) {
 
         if (action === 'poet') return executePoet(ctx, { poetId: arg1 });
         if (action === 'poem' || action === 'show') return executePoem(ctx, { poemId: arg1 });
+        if (action === 'line') return executeLine(ctx, { lineId: arg1 });
         if (action === 'aud') return executePoemAudio(ctx, { poemId: arg1 });
         if (action === 'exp') return executePoemExplanation(ctx, { poemId: arg1 });
 
