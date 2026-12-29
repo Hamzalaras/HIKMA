@@ -155,6 +155,12 @@ export const HELP_SELECTOR_IDS = {
             DESCRIPTION: 'كيف تستخدم الفلاتر، الإكمال التلقائي، وأزرار التنقل',
             EMOJI: '📜',
         },
+        SEARCH: {
+            VALUE: 'search',
+            LABEL: '🔍 أمر /بحث',
+            DESCRIPTION: 'البحث بالكلمات المفتاحية داخل الشعراء أو القصائد أو الأبيات',
+            EMOJI: '🔍',
+        },
         POET: {
             VALUE: 'poet',
             LABEL: '🎭 أمر /شاعر',
@@ -198,4 +204,9 @@ export const HELP_SELECTOR_IDS = {
             EMOJI: '💡',
         },
     },
+};
+
+export const SEARCH_COMPONENTS_IDS = {
+    ID: 'search_selector',
+    PLACEHOLDER: '🔍 انتقِ نتيجة من هذه الصفحة لعرض تفاصيلها...',
 };

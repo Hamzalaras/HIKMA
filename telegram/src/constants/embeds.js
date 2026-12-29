@@ -14,7 +14,9 @@ export const EMBED_COLORS = {
 export const EMBED_FIELDS = {
     ID: '🪪 معرف ',
     POET: '🎭 الشاعر',
+    POETS: '🪶 الشعراء',
     POEM: '📖 القصيدة',
+    POEMS: '📚 القصائد',
     GENDER: '🧬 الجنس',
     COUNTRY: '🌍 البلد',
     ERA: '⏳ العصر',

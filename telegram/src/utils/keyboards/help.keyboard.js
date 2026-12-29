@@ -9,7 +9,7 @@ export const buildHelpKeyboard = (selectedSection = HELP_SELECTOR_IDS.OPTIONS.OV
         const isSelected = opt.VALUE === selectedSection;
         const label = isSelected ? `✅ ${opt.LABEL}` : opt.LABEL;
         kb.text(label, isSelected ? 'noop' : `hlp:sec:${opt.VALUE}`);
-        if (idx % 2 === 1) kb.row();
+        if (idx === 0 || idx % 2 === 0) kb.row();
     });
 
     return kb;

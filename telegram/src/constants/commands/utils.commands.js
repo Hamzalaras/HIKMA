@@ -1,5 +1,18 @@
 import { HELP_SELECTOR_IDS } from '../components.js';
-import { BASIC_OPTIONS, POET_OPTIONS, POEM_OPTIONS, LINE_OPTIONS, POET_COMMAND, POEM_COMMAND, POEMS_COMMAND, LINE_COMMAND, LINES_COMMAND, POEM_AUDIO_COMMAND, POEM_EXPLANATION_COMMAND } from './poetry.commands.js';
+import {
+    BASIC_OPTIONS,
+    POET_OPTIONS,
+    POEM_OPTIONS,
+    LINE_OPTIONS,
+    POET_COMMAND,
+    POEM_COMMAND,
+    POEMS_COMMAND,
+    LINE_COMMAND,
+    LINES_COMMAND,
+    POEM_AUDIO_COMMAND,
+    POEM_EXPLANATION_COMMAND,
+    SEARCH_COMMAND,
+} from './poetry.commands.js';
 
 const { OPTIONS } = HELP_SELECTOR_IDS;
 
@@ -11,18 +24,38 @@ export const HELP_COMMAND = {
 
 export const HELP_SECTIONS = {
     [OPTIONS.OVERVIEW.VALUE]: {
-        title: '📜 دليل استخدام بوت حكمة',
+        title: '📜 مرحباً بك في بوت حكمة',
         description: [
-            'مرحباً بك في **بوت حكمة** لاستكشاف روائع الشعر العربي! يوفّر البوت 7 أوامر مترابطة تتيح لك البحث الدقيق أو الاستكشاف العشوائي.',
+            'رفيقك لاستكشاف كنوز الشعر العربي — من البحث عن شاعر أو بيت محدّد، إلى تصفّح القصائد وسماع إلقائها وقراءة شروحها الأدبية.',
             '',
-            '### 🔍 كيف تعمل الفلاتر الذكية؟',
-            `• **لا يلزم ملء جميع الخيارات:** اختر فلترًا واحدًا فقط (مثل \`${BASIC_OPTIONS.ERA.NAME}\` أو \`${POEM_OPTIONS.SEA.NAME}\`) وسيجلب البوت نتيجة مطابقة.`,
-            `• **البحث بالمعرّف:** عند اختيار معرّف محدد (\`${POET_OPTIONS.POET_ID.NAME}\`، \`${POEM_OPTIONS.POEM_ID.NAME}\`، أو \`${LINE_OPTIONS.LINE_ID.NAME}\`)، يتم تعطيل باقي الفلاتر تلقائيًا لمنع التعارض.`,
+            '### 🧭 كيف تستفيد من الأوامر الثمانية؟',
+            '• **اكتشف عشوائياً:** أرسل أي أمر وحده دون فلاتر لتصلك نتيجة مختارة فوراً.',
+            `• **خصّص طلبك بالقدر الذي تريد:** يكفي فلتر واحد (مثل \`${BASIC_OPTIONS.ERA.NAME}\` أو \`${POEM_OPTIONS.SEA.NAME}\`)، ويمكنك دمج عدة فلاتر معاً لتضييق النتائج.`,
+            `• **وصول مباشر بالمعرّف:** عند كتابة اسم أو معرّف محدّد (\`${POET_OPTIONS.POET_ID.NAME}\`، \`${POEM_OPTIONS.POEM_ID.NAME}\`، أو \`${LINE_OPTIONS.LINE_ID.NAME}\`) يُعتمد عليه وحده لتفادي أي تعارض مع بقية الفلاتر.`,
+            '• **تنقّل سريع:** تمنحك الأزرار أسفل كل نتيجة انتقالاً مباشراً بين الشاعر، القصيدة، الأبيات، الإلقاء الصوتي، الشرح، أو نتيجة أخرى.',
             '',
-            '### 🧭 الأزرار والقوائم التفاعلية',
-            '• تحتوي معظم النتائج على **أزرار سريعة** للانتقال مباشرة بين الشاعر، القصيدة، الأبيات، الإلقاء الصوتي، الشرح، أو جلب نتيجة عشوائية أخرى.',
+            '*اختر أي أمر من الأزرار أدناه لاستعراض خياراته بالتفصيل 👇*',
+        ].join('\n'),
+    },
+    [OPTIONS.SEARCH.VALUE]: {
+        title: `🔍 أمر /${SEARCH_COMMAND.NAME}`,
+        description: [
+            'البحث بالكلمات المفتاحية داخل الشعراء أو القصائد أو الأبيات، مع إمكانية تضييق النتائج بالفلاتر.',
             '',
-            '*اختر أي أمر من القائمة أدناه لمعرفة خياراته بالتفصيل 👇*',
+            '**⚙️ الخيارات المتاحة:**',
+            '• `النص` *(افتراضي)*: عبارة البحث — اكتبها مباشرة بعد الأمر قبل أي فلتر، أو مرّرها صراحةً بصيغة `النص:...`.',
+            '• `النطاق`: مجال البحث (`شعراء`، `قصائد`، أو `أبيات`). القيمة الافتراضية هي `قصائد`.',
+            `• **فلاتر التخصيص:** \`${BASIC_OPTIONS.GENDER.NAME}\`، \`${BASIC_OPTIONS.ERA.NAME}\`، \`${BASIC_OPTIONS.COUNTRY.NAME}\`، \`${POEM_OPTIONS.TOPIC.NAME}\`، \`${POEM_OPTIONS.POEM_TYPE.NAME}\`، \`${POEM_OPTIONS.SEA.NAME}\`، \`${POEM_OPTIONS.QUAFIA.NAME}\`.`,
+            '',
+            '**📌 أمثلة:**',
+            `• \`/${SEARCH_COMMAND.NAME} المتنبي\``,
+            `• \`/${SEARCH_COMMAND.NAME} قفا نبك النطاق:أبيات\``,
+            `• \`/${SEARCH_COMMAND.NAME} الليل النطاق:قصائد ${BASIC_OPTIONS.ERA.NAME}:العباسي\``,
+            `• \`/${SEARCH_COMMAND.NAME} النطاق:شعراء ${BASIC_OPTIONS.COUNTRY.NAME}:الأندلس النص:ابن زيدون\``,
+            '',
+            '**🧭 أدوات التصفح:**',
+            '• **أزرار النتائج:** اضغط على أي نتيجة لفتح بطاقة الشاعر أو القصيدة أو البيت مباشرةً.',
+            '• **أزرار الصفحات:** التنقل بين صفحات النتائج عبر `السابق` و`التالي`.',
         ].join('\n'),
     },
     [OPTIONS.POET.VALUE]: {
@@ -66,14 +99,14 @@ export const HELP_SECTIONS = {
             `• يدعم جميع فلاتر القصيدة والشاعر (\`${POET_OPTIONS.POET_ID.NAME}\`، \`${BASIC_OPTIONS.GENDER.NAME}\`، \`${BASIC_OPTIONS.ERA.NAME}\`، \`${BASIC_OPTIONS.COUNTRY.NAME}\`، \`${POEM_OPTIONS.TOPIC.NAME}\`، \`${POEM_OPTIONS.POEM_TYPE.NAME}\`، \`${POEM_OPTIONS.SEA.NAME}\`، \`${POEM_OPTIONS.QUAFIA.NAME}\`، \`${POEM_OPTIONS.AUDIO.NAME}\`، \`${POEM_OPTIONS.EXPLANATION.NAME}\`).`,
             '',
             '**🧭 أدوات التصفح:**',
-            '• **قائمة اختيار (`Select Menu`):** اختر أي قصيدة من الصفحة الحالية لفتحها فورًا.',
+            '• **أزرار القصائد:** اضغط على أي قصيدة من الصفحة الحالية لفتحها فورًا.',
             '• **أزرار الصفحات:** التنقل بين الصفحات عبر `السابق` و`التالي`.',
         ].join('\n'),
     },
     [OPTIONS.LINES.VALUE]: {
         title: `📜 أمر /${LINES_COMMAND.NAME}`,
         description: [
-            'استعراض أبيات شعرية متعددة مقسمة إلى صفحات (10 أبيات في كل صفحة).',
+            'استعراض أبيات شعرية متعددة مقسمة إلى صفحات.',
             '',
             '**⚙️ الخيارات المتاحة:**',
             `• \`${POEM_OPTIONS.POEM_ID.NAME}\`: جلب أبيات قصيدة محددة.`,
@@ -122,7 +155,7 @@ export const HELP_SECTIONS = {
             `• **فلاتر القصيدة والشاعر:** \`${POET_OPTIONS.POET_ID.NAME}\`، \`${BASIC_OPTIONS.GENDER.NAME}\`، \`${BASIC_OPTIONS.ERA.NAME}\`، \`${BASIC_OPTIONS.COUNTRY.NAME}\`، \`${POEM_OPTIONS.TOPIC.NAME}\`، \`${POEM_OPTIONS.POEM_TYPE.NAME}\`، \`${POEM_OPTIONS.SEA.NAME}\`، \`${POEM_OPTIONS.QUAFIA.NAME}\`.`,
             '',
             '**🧭 أدوات التصفح:**',
-            '• **قائمة اختيار أقسام الشرح:** للتبديل بين (`الفكرة العامة`، `الموضوعات`، `الصور والأساليب`، `الخلاصة`).',
+            '• **أزرار أقسام الشرح:** للتبديل بين (`الفكرة العامة`، `الموضوعات`، `الصور والأساليب`، `الخلاصة`).',
             '• **أزرار التنقل:** الانتقال إلى `الأبيات`، `الشاعر`، `القصيدة`، `استماع`، أو `شرح آخر`.',
         ].join('\n'),
     },

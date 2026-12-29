@@ -1,5 +1,18 @@
 import { HELP_SELECTOR_IDS } from '../components.js';
-import { BASIC_OPTIONS, POET_OPTIONS, POEM_OPTIONS, LINE_OPTIONS, POET_COMMAND, POEM_COMMAND, POEMS_COMMAND, LINE_COMMAND, LINES_COMMAND, POEM_AUDIO_COMMAND, POEM_EXPLANATION_COMMAND } from './poetry.commands.js';
+import {
+    BASIC_OPTIONS,
+    POET_OPTIONS,
+    POEM_OPTIONS,
+    LINE_OPTIONS,
+    POET_COMMAND,
+    POEM_COMMAND,
+    POEMS_COMMAND,
+    LINE_COMMAND,
+    LINES_COMMAND,
+    POEM_AUDIO_COMMAND,
+    POEM_EXPLANATION_COMMAND,
+    SEARCH_COMMAND,
+} from './poetry.commands.js';
 
 const { OPTIONS } = HELP_SELECTOR_IDS;
 
@@ -10,19 +23,33 @@ export const HELP_COMMAND = {
 
 export const HELP_SECTIONS = {
     [OPTIONS.OVERVIEW.VALUE]: {
-        title: '📜 دليل استخدام بوت حكمة',
+        title: '📜 مرحباً بك في بوت حكمة',
         description: [
-            'مرحباً بك في **بوت حكمة** لاستكشاف روائع الشعر العربي! يوفّر البوت 7 أوامر مترابطة تتيح لك البحث الدقيق أو الاستكشاف العشوائي.',
+            'رفيقك لاستكشاف كنوز الشعر العربي — من البحث السريع عن شاعر أو قصيدة أو بيت محدّد، إلى تصفّح القصائد وسماع إلقائها وقراءة شروحها الأدبية.',
             '',
-            '### 🔍 كيف تعمل الفلاتر الذكية؟',
-            `• **لا يلزم ملء جميع الخيارات:** اختر فلترًا واحدًا فقط (مثل \`${BASIC_OPTIONS.ERA.NAME}\` أو \`${POEM_OPTIONS.SEA.NAME}\`) وسيجلب البوت نتيجة مطابقة.`,
-            '• **الإكمال التلقائي (`Autocomplete`):** بمجرد البدء بالكتابة في أي خيار ستظهر لك اقتراحات فورية.',
-            `• **البحث بالمعرّف:** عند اختيار معرّف محدد (\`${POET_OPTIONS.POET_ID.NAME}\`، \`${POEM_OPTIONS.POEM_ID.NAME}\`، أو \`${LINE_OPTIONS.LINE_ID.NAME}\`)، يتم تعطيل باقي الفلاتر تلقائيًا لمنع التعارض.`,
+            '### 🧭 كيف تستفيد من الأوامر الثمانية؟',
+            '• **اكتشف عشوائياً:** أرسل أي أمر استعراض وحده دون فلاتر لتصلك نتيجة مختارة فوراً.',
+            `• **خصّص طلبك بالقدر الذي تريد:** يكفي فلتر واحد (مثل \`${BASIC_OPTIONS.ERA.NAME}\` أو \`${POEM_OPTIONS.SEA.NAME}\`)، ويمكنك دمج عدة فلاتر معاً لتضييق النتائج.`,
+            '• **الإكمال التلقائي (`Autocomplete`):** ابدأ بالكتابة في أي خيار لتظهر لك اقتراحات فورية تساعدك على الاختيار الدقيق.',
+            `• **وصول مباشر بالمعرّف:** عند اختيار معرّف محدّد (\`${POET_OPTIONS.POET_ID.NAME}\`، \`${POEM_OPTIONS.POEM_ID.NAME}\`، أو \`${LINE_OPTIONS.LINE_ID.NAME}\`)، تُعطَّل باقي الفلاتر تلقائياً لتفادي أي تعارض.`,
+            '• **تنقّل سريع وتفاعلي:** تمنحك الأزرار والقوائم أسفل كل نتيجة انتقالاً مباشراً بين الشاعر، القصيدة، الأبيات، الإلقاء الصوتي، الشرح، أو نتيجة أخرى.',
             '',
-            '### 🧭 الأزرار والقوائم التفاعلية',
-            '• تحتوي معظم النتائج على **أزرار سريعة** للانتقال مباشرة بين الشاعر، القصيدة، الأبيات، الإلقاء الصوتي، الشرح، أو جلب نتيجة عشوائية أخرى.',
+            '*اختر أي أمر من القائمة أدناه لاستعراض خياراته بالتفصيل 👇*',
+        ].join('\n'),
+    },
+    [OPTIONS.SEARCH.VALUE]: {
+        title: `🔍 أمر /${SEARCH_COMMAND.NAME}`,
+        description: [
+            'البحث بالكلمات المفتاحية داخل الشعراء أو القصائد أو الأبيات، مع عرض 8 نتائج في كل صفحة وإمكانية تضييقها بالفلاتر.',
             '',
-            '*اختر أي أمر من القائمة أدناه لمعرفة خياراته بالتفصيل 👇*',
+            '**⚙️ الخيارات المتاحة:**',
+            `• \`${SEARCH_COMMAND.OPTIONS.SEARCH_IN.NAME}\`: تحديد نطاق البحث (شعراء، قصائد، أو أبيات).`,
+            `• \`${SEARCH_COMMAND.OPTIONS.QUERY.NAME}\`: الكلمة أو العبارة المطلوب البحث عنها.`,
+            `• **فلاتر التخصيص:** \`${BASIC_OPTIONS.GENDER.NAME}\`، \`${BASIC_OPTIONS.ERA.NAME}\`، \`${BASIC_OPTIONS.COUNTRY.NAME}\`، \`${POEM_OPTIONS.TOPIC.NAME}\`، \`${POEM_OPTIONS.POEM_TYPE.NAME}\`، \`${POEM_OPTIONS.SEA.NAME}\`، \`${POEM_OPTIONS.QUAFIA.NAME}\`.`,
+            '',
+            '**🧭 أدوات التصفح:**',
+            '• **قائمة اختيار (`Select Menu`):** اختر أي نتيجة من الصفحة الحالية لفتح بطاقة الشاعر أو القصيدة أو البيت فورًا.',
+            '• **أزرار الصفحات:** التنقل بين صفحات النتائج عبر `السابق` و`التالي`.',
         ].join('\n'),
     },
     [OPTIONS.POET.VALUE]: {

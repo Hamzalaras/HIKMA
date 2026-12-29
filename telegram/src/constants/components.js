@@ -152,8 +152,14 @@ export const HELP_SELECTOR_IDS = {
         OVERVIEW: {
             VALUE: 'overview',
             LABEL: '📜 نظرة عامة وطريقة البحث',
-            DESCRIPTION: 'كيف تستخدم الفلاتر، الإكمال التلقائي، وأزرار التنقل',
+            DESCRIPTION: 'كيف تستخدم الفلاتر، وأزرار التنقل',
             EMOJI: '📜',
+        },
+        SEARCH: {
+            VALUE: 'search',
+            LABEL: '🔍 أمر /بحث',
+            DESCRIPTION: 'البحث بالكلمات المفتاحية داخل الشعراء أو القصائد أو الأبيات',
+            EMOJI: '🔍',
         },
         POET: {
             VALUE: 'poet',
